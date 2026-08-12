@@ -1,0 +1,101 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define max 20
+
+typedef struct {
+    int dado[max];
+    int inicio;
+    int fim;
+} lista; 
+
+void inicializar(lista *f) {
+    f->inicio = 0;
+    f->fim = 0;
+}
+
+int estaVazia(lista *f) {
+    return (f->inicio == f->fim);
+}
+
+int estaCheia(lista *f) {
+    return (f->fim == max);
+}
+
+void enfileirar(lista *f, int senha) {
+    if (estaCheia(f)) {
+        printf("\n[Erro] Banco lotado! Nao e possivel entrar na fila.\n");
+    } else {
+        f->fim++;
+        printf("\n[Chegada] Cliente com a senha %d entrou na fila.\n", senha);
+    }
+}
+
+void desenfileirar(lista *f) {
+    if (estaVazia(f)) {
+        printf("\n[Aviso] Nao ha clientes na fila para atender.\n");
+    } else {
+        int clienteAtendido = f->dado[f->inicio];
+        f->inicio++;
+        printf("\n[Atendimento] Chamando senha %d para o caixa.\n", clienteAtendido);
+        
+        if (f->inicio == f->fim) {
+            f->inicio = 0;
+            f->fim = 0;
+        }
+    }
+}
+
+void mostrarFila(lista *f) {
+    if (estaVazia(f)) {
+        printf("\nA fila esta vazia no momento.\n");
+    } else {
+        printf("\n--- Clientes aguardando (%d pessoa(s)) ---\n", f->fim - f->inicio);
+        printf("Painel: ");
+        for (int i = f->inicio; i < f->fim; i++) {
+            printf("[%d] ", f->dado[i]);
+        }
+        printf("\n----------------------------------------\n");
+    }
+}
+
+int main() {
+    lista filaBanco;
+    inicializar(&filaBanco);
+    
+    int opcao;
+    int proximaSenha = 101;
+
+    printf("=== SIMULADOR DE ATENDIMENTO BANCARIO ===\n");
+
+    do {
+        mostrarFila(&filaBanco);
+        
+        printf("\nSelecione uma opcao:\n");
+        printf("1 - Emitir nova senha (Chegada de Cliente)\n");
+        printf("2 - Chamar proxima senha (Atendimento no Caixa)\n");
+        printf("0 - Encerrar simulador\n");
+        printf("Opcao: ");
+        scanf("%d", &opcao);
+
+        switch (opcao) {
+            case 1:
+                enfileirar(&filaBanco, proximaSenha);
+                proximaSenha++; 
+                break;
+            case 2:
+                desenfileirar(&filaBanco);
+                break;
+            case 0:
+                printf("\nSimulador encerrado. Banco fechado!\n");
+                break;
+            default:
+                printf("\nOpcao invalida! Tente novamente.\n");
+        }
+        
+        printf("\n========================================\n");
+        
+    } while (opcao != 0);
+
+    return 0;
+}
