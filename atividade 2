@@ -1,0 +1,128 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct aluno {
+    char nome[50];
+    struct aluno* prox;
+} aluno;
+
+aluno* inserir_aluno(aluno* topo);
+aluno* remover_aluno(aluno* topo);
+void listar_alunos(aluno* topo);
+void liberar_lista(aluno* topo);
+
+int main() {
+    aluno* lista = NULL; 
+    int opcao;
+
+    do {
+        printf("\n--- SISTEMA DE CADASTRO ---\n");
+        printf("1. Inserir Aluno\n");
+        printf("2. Remover Aluno\n");
+        printf("3. Listar Alunos\n");
+        printf("4. Sair\n");
+        printf("Escolha uma opcao: ");
+        scanf("%d", &opcao);
+        getchar();
+
+        switch(opcao) {
+            case 1:
+                lista = inserir_aluno(lista);
+                break;
+            case 2:
+                lista = remover_aluno(lista);
+                break;
+            case 3:
+                listar_alunos(lista);
+                break;
+            case 4:
+                printf("Encerrando o programa...\n");
+                liberar_lista(lista);
+                break;
+            default:
+                printf("Opcao invalida! Tente novamente.\n");
+        }
+    } while(opcao != 4);
+
+    return 0;
+}
+
+aluno* inserir_aluno(aluno* topo) {
+    aluno* novo = (aluno*) malloc(sizeof(aluno));
+    if (novo == NULL) {
+        printf("Erro de alocacao de memoria!\n");
+        return topo;
+    }
+
+    printf("Digite o nome do aluno: ");
+    fgets(novo->nome, 50, stdin);
+    
+    novo->nome[strcspn(novo->nome, "\n")] = '\0';
+
+    novo->prox = topo; 
+    printf("Aluno '%s' cadastrado com sucesso!\n", novo->nome);
+    
+    return novo; 
+}
+
+aluno* remover_aluno(aluno* topo) {
+    if (topo == NULL) {
+        printf("A lista esta vazia! Nenhum aluno para remover.\n");
+        return NULL;
+    }
+
+    char nome_busca[50];
+    printf("Digite o nome do aluno que deseja remover: ");
+    fgets(nome_busca, 50, stdin);
+    nome_busca[strcspn(nome_busca, "\n")] = '\0';
+
+    aluno* atual = topo;
+    aluno* anterior = NULL;
+
+    while (atual != NULL && strcmp(atual->nome, nome_busca) != 0) {
+        anterior = atual;
+        atual = atual->prox;
+    }
+
+    if (atual == NULL) {
+        printf("Aluno '%s' nao encontrado.\n", nome_busca);
+        return topo;
+    }
+
+    if (anterior == NULL) {
+        topo = atual->prox;
+    } else { 
+        anterior->prox = atual->prox;
+    }
+
+    free(atual); 
+    printf("Aluno '%s' removido com sucesso!\n", nome_busca);
+    
+    return topo;
+}
+
+void listar_alunos(aluno* topo) {
+    if (topo == NULL) {
+        printf("Nenhum aluno cadastrado ate o momento.\n");
+        return;
+    }
+
+    printf("\n--- LISTA DE ALUNOS ---\n");
+    aluno* atual = topo;
+    int contador = 1;
+    
+    while (atual != NULL) {
+        printf("%d. %s\n", contador++, atual->nome);
+        atual = atual->prox;
+    }
+}
+
+void liberar_lista(aluno* topo) {
+    aluno* atual = topo;
+    while (atual != NULL) {
+        aluno* aux = atual->prox;
+        free(atual);
+        atual = aux;
+    }
+}
